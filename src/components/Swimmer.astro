@@ -173,7 +173,8 @@ import drawings from '../assets/mascot/pond.json';
     :global(.pond[data-pose='mail']) .mail,
     :global(.pond[data-pose='read']) .read,
     :global(.pond[data-pose='inspect']) .inspect {
-      animation: show 0.27s 0.37s steps(5, end) both;
+      /* 延迟时显示首帧，结束后用静态位移固定末帧，避免 WebKit 取整停在倒数第二帧。 */
+      animation: show 0.27s 0.37s steps(5, end) backwards;
     }
     :global(.pond[data-pose='read']) .read {
       animation-delay: 0.54s;
