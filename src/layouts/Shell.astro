@@ -1,5 +1,6 @@
 ---
 import '../styles/common.css';
+import pondSheet from '../assets/mascot/pond.webp';
 import Icon from '../components/Icon';
 import Search from '../components/Search';
 import { series } from '../lib/library';
@@ -62,6 +63,16 @@ const current = home
       type="font/woff2"
       crossorigin="anonymous"
     />
+    {
+      (home || current === '/about/') && (
+        <link
+          rel="preload"
+          as="image"
+          href={pondSheet.src}
+          fetchpriority="high"
+        />
+      )
+    }
     <slot name="head" />
   </head>
   <body id="top">

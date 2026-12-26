@@ -4,6 +4,8 @@ import react from '@astrojs/react';
 export default defineConfig({
   integrations: [react()],
   build: { inlineStylesheets: 'always' },
+  // 让约 5.5 KB 的角色脚本随首页到达，省去请求动作图集前的一次往返。
+  vite: { build: { assetsInlineLimit: 6 * 1024 } },
   devToolbar: { enabled: false },
   markdown: {
     shikiConfig: {

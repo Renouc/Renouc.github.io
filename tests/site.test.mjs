@@ -241,6 +241,20 @@ test('首页首屏样式和湖景随 HTML 一起返回', () => {
   assert.match(home, /\.landscape\s*\{[^}]*url\(["']?data:image\/svg\+xml/);
 });
 
+test('首页和关于页只预加载水面角色，文章页不预加载图集', () => {
+  const pages = ['index.html', 'about/index.html', 'articles/index.html'];
+  for (const page of pages) {
+    const html = readFileSync(join('dist', page), 'utf8');
+    const head = html.split('</head>')[0];
+    const pond = html.match(/<image id="pond-sheet" href="([^"]+)"/)?.[1];
+    const images = [...head.matchAll(/<link\b[^>]*rel="preload"[^>]*>/g)]
+      .map(([tag]) => tag.match(/href="([^"]+\.webp)"/)?.[1])
+      .filter(Boolean);
+    assert.equal(Boolean(pond), page !== 'articles/index.html', page);
+    assert.deepEqual(images, pond ? [pond] : [], page);
+  }
+});
+
 test('首页索引覆盖所有文章，随机阅读只保留在纯文字文章列表', () => {
   const home = readFileSync('dist/index.html', 'utf8').split('</head>')[1];
   const archive = readFileSync('dist/articles/index.html', 'utf8');
