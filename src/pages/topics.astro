@@ -1,0 +1,35 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Icon from '../components/Icon';
+import { series } from '../lib/library';
+import '../styles/reading.css';
+---
+
+<Shell title="专题">
+  <div class="wrap shelf">
+    <div class="page-heading">
+      <h1>专题书架</h1>
+      <p class="muted">选一个感兴趣的问题，顺着读下去。</p>
+    </div>
+    <ol class="paths">
+      {
+        series.map((s, i) => (
+          <li>
+            <a href={'/topics/' + s.slug + '/'}>
+              <span class="index-no">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h2>{s.name}</h2>
+                <p>{s.intro}</p>
+              </div>
+              <span class="topic-count">
+                <b>{s.spine}</b>
+                {s.ids.length} 篇
+              </span>
+              <Icon name="arrow" />
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Shell>

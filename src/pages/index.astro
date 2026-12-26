@@ -1,0 +1,191 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Icon from '../components/Icon';
+import Pond from '../components/Pond.astro';
+import PaperBoat from '../components/PaperBoat.astro';
+import Peek from '../components/Peek.astro';
+import Bookworm from '../components/Bookworm.astro';
+import NoteMap from '../components/NoteMap';
+import Sleuth from '../components/Sleuth.astro';
+import Rain from '../components/Rain.astro';
+import { library, series } from '../lib/library';
+import { href } from '../lib/catalog';
+import '../styles/home.css';
+
+const notes = await library();
+const latest = notes[0];
+const picks = [
+  'frontend/react/useState',
+  'ai/langchain/06-memory-and-state',
+  'backend/node/sse-stream',
+  'frontend/practice/input-entry',
+  'engineering/npm',
+  'frontend/typescript/tips/extra_property_check',
+].map((id) => {
+  const note = notes.find((item) => item.id === id);
+  if (!note) throw new Error('首页找不到文章 ' + id);
+  return note;
+});
+---
+
+<Shell title="个人主页">
+  <div class="mosaic">
+    <div class="tile welcome landscape">
+      <span class="texture" aria-hidden="true"></span>
+      <svg viewBox="0 0 145 80" class="sky" aria-hidden="true" fill="#e6d0a3">
+        <defs
+          ><radialGradient id="halo"
+            ><stop stop-color="#ffcf78" stop-opacity=".22"></stop><stop
+              offset="1"
+              stop-color="#d79f54"
+              stop-opacity="0"></stop></radialGradient
+          ></defs
+        >
+        <circle cx="38" cy="34" r="57" fill="url(#halo)"></circle>
+        <path d="M40 16a15 15 0 1 0 13 20C43 38 34 29 40 16Z" fill="#f8e5b0"
+        ></path>
+        <path
+          fill="#716148"
+          opacity=".85"
+          d="M10 43h25q4 0 4 1t-3 1H10q-2-1 0-2ZM23 48h34q5 0 3 1H23Z"></path>
+        <path
+          d="M73 15q.3 4.8 4.4 5-4 0-4.4 5Q72.5 20 69 20q3.5 0 4-5ZM111 30Q111 36 117 36 111 36 111 43 110.5 36 105 36 111 36 111 30Z"
+        ></path>
+      </svg>
+      <Pond class="host" />
+      <div class="bubbles">
+        <div class="speech">
+          <h1>你好，我是 Renouc。</h1>
+          <p>写前端，也折腾 AI 应用。</p>
+        </div>
+        <p class="speech">
+          有些问题总得回头查，<br />
+          索性写了 <a href="/articles/">{notes.length} 篇笔记</a>。<br />
+          <a href="/about/">再聊聊我自己</a>。
+        </p>
+      </div>
+    </div>
+
+    <a
+      class="tile atlas landscape visits"
+      href="https://site-atlas.ohyoumi.com/"
+      target="_blank"
+      rel="noopener"
+    >
+      <span class="texture" aria-hidden="true"></span>
+      <div class="atlas-name">
+        <h2 lang="en">Site Atlas</h2>
+        <span>我做的导航站</span>
+      </div>
+      <PaperBoat />
+      <span class="corner"><Icon name="external" size={17} /></span>
+    </a>
+
+    <div class="tile tokens" aria-hidden="true"></div>
+
+    <a
+      class="tile profile visits"
+      href="https://github.com/Renouc"
+      target="_blank"
+      rel="noopener"
+    >
+      <img src="/avatar.jpeg" width="68" height="68" alt="" />
+      <span class="profile-name">Renouc</span>
+      <span class="handle">@Renouc</span>
+      <span class="github"
+        ><Icon name="github" size={18} />GitHub <Icon
+          name="external"
+          size={14}
+        /></span
+      >
+      <Peek />
+    </a>
+
+    <a class="tile feature" href={href(latest)}>
+      <div class="letter">
+        <div class="letter-meta">
+          <span>最近更新</span>
+          <time datetime={latest.date}>{latest.date.replaceAll('-', '.')}</time>
+        </div>
+        <h2>{latest.title}</h2>
+        <p>{latest.summary}</p>
+      </div>
+      <span class="corner"><Icon name="arrow" size={18} /></span>
+    </a>
+
+    <NoteMap
+      client:visible
+      initialId={picks[0].id}
+      notes={notes.map(({ id, title, category }) => ({ id, title, category }))}
+    >
+      <Sleuth />
+    </NoteMap>
+
+    <Rain />
+
+    <section class="tile volumes visits" aria-label="专题书架">
+      <h2>
+        <a href="/topics/"
+          ><span>专题书架</span> <Icon name="arrow" size={17} /></a
+        >
+      </h2>
+      <Bookworm />
+      <div class="books">
+        {
+          series.map((s) => (
+            <a
+              href={'/topics/' + s.slug + '/'}
+              aria-label={
+                s.name.includes(s.spine) ? s.name : `${s.spine}，${s.name}`
+              }
+              title={s.name}
+            >
+              <span>{s.spine}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+
+  <div class="collections">
+    <section aria-labelledby="picks">
+      <div class="section-title">
+        <h2 id="picks">文章选读</h2>
+        <a href="/articles/">全部文章 <Icon name="arrow" size={16} /></a>
+      </div>
+      <ul>
+        {
+          picks.map((note) => (
+            <li>
+              <a href={href(note)}>
+                <span>{note.title}</span>
+                <small>{note.topic}</small>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <section aria-labelledby="routes">
+      <div class="section-title">
+        <h2 id="routes">按专题读</h2>
+        <a href="/topics/">全部专题 <Icon name="arrow" size={16} /></a>
+      </div>
+      <ul>
+        {
+          series.map((s) => (
+            <li>
+              <a href={'/topics/' + s.slug + '/'}>
+                <>
+                  <span>{s.name}</span>
+                  <small>{s.ids.length} 篇</small>
+                </>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Shell>

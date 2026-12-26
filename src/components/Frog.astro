@@ -1,0 +1,158 @@
+---
+import stills from '../assets/mascot/stills.webp';
+import { scenes, type Scene } from '../lib/mascot';
+
+interface Props {
+  scene: Scene;
+}
+const { scene } = Astro.props;
+const [width, height] = scenes[scene];
+const frames = Object.keys(scenes);
+const column = frames.indexOf(scene);
+---
+
+<span
+  class="visitor-art"
+  style={{
+    '--strip': 100 * frames.length + '%',
+    '--still': `url(${stills.src})`,
+    '--column': `${(100 * column) / (frames.length - 1)}%`,
+  }}
+>
+  <canvas
+    data-scene={scene}
+    class={scene === 'github' ? 'grip' : undefined}
+    width={width}
+    height={height}></canvas>
+</span>
+
+<script>
+  import atlasUrl from '../assets/mascot/parts.webp?url';
+  import { performer, scenes, type Scene } from '../lib/mascot';
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const touch = matchMedia('(hover: none)');
+  const actors =
+    document.querySelectorAll<HTMLCanvasElement>('canvas[data-scene]');
+
+  function still(canvas: HTMLCanvasElement) {
+    canvas.setAttribute('data-still', '');
+    canvas.closest('.visits')?.setAttribute('data-seen', '');
+  }
+
+  // 只有正在运动的角色才绘制。时间来自浏览器，刷新率不影响动作时长。
+  function watch(canvas: HTMLCanvasElement, atlas: CanvasImageSource) {
+    const ctx = canvas.getContext('2d');
+    const tile = canvas.closest('.visits')!;
+    if (!ctx) return still(canvas);
+    const scene = canvas.dataset.scene as Scene;
+    const [width, height, duration] = scenes[scene];
+    const render = performer(ctx, atlas)[scene];
+    let frame = 0;
+    let elapsed = 0;
+    let previous: number | undefined;
+    const paint = () => {
+      ctx.clearRect(0, 0, width, height);
+      render(elapsed / duration);
+    };
+    function step(now: number) {
+      elapsed = Math.min(duration, elapsed + now - (previous ?? now));
+      previous = now;
+      paint();
+      frame = elapsed < duration ? requestAnimationFrame(step) : 0;
+    }
+    function pause() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previous = undefined;
+    }
+    // 桌面端离开卡片后复位。触屏滚出视口则暂停，滚回来从原处继续。
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry.isIntersecting || calm.matches) {
+          pause();
+          if (!touch.matches) elapsed = 0;
+          return;
+        }
+        if (frame || elapsed >= duration) return;
+        if (touch.matches && entry.intersectionRatio < 0.55) {
+          paint();
+          return;
+        }
+        tile.setAttribute('data-seen', '');
+        frame = requestAnimationFrame(step);
+      },
+      { threshold: [0, 0.55] }
+    );
+    function reset() {
+      pause();
+      elapsed = 0;
+      observer.disconnect();
+      if (!calm.matches) observer.observe(canvas);
+    }
+    reset();
+    calm.addEventListener('change', reset);
+    touch.addEventListener('change', reset);
+  }
+
+  // 先解码一次，所有画布共用位图，避免在播放第一帧时才准备像素。
+  async function loadAtlas() {
+    if (typeof createImageBitmap === 'function') {
+      const response = await fetch(atlasUrl, { priority: 'low' });
+      if (!response.ok) throw new Error('无法载入角色图集');
+      return createImageBitmap(await response.blob());
+    }
+    const image = new Image();
+    image.src = atlasUrl;
+    await image.decode();
+    return image;
+  }
+  function prepare() {
+    if (calm.matches) return;
+    calm.removeEventListener('change', prepare);
+    loadAtlas().then(
+      (atlas) => actors.forEach((canvas) => watch(canvas, atlas)),
+      () => actors.forEach(still)
+    );
+  }
+  calm.addEventListener('change', prepare);
+  prepare();
+</script>
+
+<style>
+  .visitor-art {
+    display: block;
+    opacity: var(--visit);
+    pointer-events: none;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  canvas[data-still] {
+    background: var(--still) var(--column) top / var(--strip) auto no-repeat;
+  }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .visitor-art {
+      background: var(--still) var(--column) top / var(--strip) auto no-repeat;
+    }
+    canvas {
+      visibility: hidden;
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .visitor-art {
+      display: var(--actor-display, none);
+      transition:
+        opacity 0.15s ease calc(0.12s * var(--visit)),
+        display 0.15s allow-discrete;
+    }
+    @starting-style {
+      .visitor-art {
+        opacity: 0;
+      }
+    }
+  }
+</style>

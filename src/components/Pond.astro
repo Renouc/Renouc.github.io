@@ -1,0 +1,333 @@
+---
+import Swimmer from './Swimmer.astro';
+interface Props {
+  class: string;
+}
+---
+
+<div class:list={['pond', Astro.props.class]}>
+  <svg viewBox="0 -32 160 182" fill="none" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="water-edge"
+        ><path d="M-40-50H180V111 Q80 121-40 111Z"></path></clipPath
+      >
+      <linearGradient id="liquid" x2="0" y2="1">
+        <stop stop-color="#2c2922"></stop><stop offset="1" stop-color="#141310"
+        ></stop></linearGradient
+      >
+    </defs>
+    <path
+      fill="url(#liquid)"
+      d="M-55 108q18-5 60-7t74-1q72 2 102 15l34 14 46 11 44 26h-363Z"></path>
+    <g stroke-width="1.45" fill="none" stroke="#706145" stroke-linecap="round">
+      <path d="M-27 112Q-15 106 22 106M-5 102l30-1M140 108q18 1 35 8"></path>
+      <path d="M7 112q-18 4 5 7t39 2m61-1q43 0 48-5" stroke="#a08961"></path>
+      <path d="M-27 119q6 4 39 7m10 1 18 1M108 126q43-1 58-5m6-2 8-2"></path>
+    </g>
+    <!-- 水线不跟着角色移动。潜水时，纸船停在水面。 -->
+    <g clip-path="url(#water-edge)">
+      <g class="swimmer" stroke-linejoin="round" stroke-linecap="round">
+        <Swimmer />
+      </g>
+      <g class="cap" stroke-linecap="round" stroke-linejoin="round">
+        <g
+          ><path
+            fill="#7c4326"
+            stroke="#171511"
+            stroke-width="4.7"
+            d="m45 -3 20 5 11-21 15 22 24-8-17 20-35 1Z"></path>
+          <path fill="#ffedc8" d="m62 6 14-25L94 5 81 10Z"></path>
+          <path fill="#d3ac77" d="m76-19 3 25H62Z"></path>
+          <path fill="#ce8049" d="m45-3 32 10 38-12-17 20-35 1Z"></path>
+          <path fill="#eab174" d="m45-3 32 10 21 8-35 1Z"></path>
+          <path
+            fill="none"
+            stroke="#662f17"
+            stroke-width="1.9"
+            d="m45-3 32 10 38-12"></path>
+          <path fill="none" stroke="#ffd592" stroke-width="2" d="m68 12h9"
+          ></path>
+        </g></g
+      >
+    </g>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path
+        stroke="#ebdab5"
+        stroke-width="1.9"
+        d="M4 114h8m4 1h19m5 1h23m9 .5h26m10-.5h29m4-1h12"></path>
+      <path
+        class="reflection"
+        stroke="#ceb788"
+        stroke-width="2.5"
+        opacity=".38"
+        d="M31 120h24m13 0h61M34 124h49m5 0h22 M55 128h18m8 0h29M61 133h28m4 0h10m-39 5h17m4 5h8"
+      ></path>
+      <path
+        d="M-24 130h38m112-2h47m-145 6h13m65 1h40M7 138h50m46 4h54m-128 4h32"
+        stroke="#6f6247"
+        stroke-width="1.2"></path>
+      <path
+        d="M-3 112v6m-2-3h4m147-8v7m-3-3.5h6"
+        stroke="#f4deb2"
+        stroke-width="1.5"></path>
+    </g>
+    <ellipse
+      class="ring"
+      cx="80"
+      cy="114"
+      rx="53"
+      ry="9"
+      stroke="#f9dfad"
+      stroke-width="1.6"></ellipse>
+    <g
+      class="splash"
+      stroke-linecap="round"
+      stroke="#edd5a4"
+      stroke-width="3.5"
+    >
+      <path d="M5 101l-5-6m-3 12h-1m158-7 5-6m-1 12 5-2"></path>
+    </g>
+    <g fill="#59563d" stroke="#211d17" stroke-width="1.8">
+      <path
+        d="M-31 136C-25 126 17 123 27 130L7 135 30 133C48 140-20 148-31 136Z"
+      ></path>
+      <path d="M107 139q8-7 38-7l-11 5 19-4c28-1 10 16-36 11q-13-1-10-5Z"
+      ></path>
+      <path d="M16 150q10-7 28-5l-9 4 14-2q14 6-22 8Z" fill="#3d3d2e"></path>
+    </g>
+    <path
+      d="M-12 131q15-5 29-3m96 10q10-4 19-4"
+      stroke="#a69a68"
+      stroke-width="1.6"
+      fill="none"></path>
+    <path
+      d="M-7 127q9 0 13 3-1-7 4-11 5 4 4 10 3-2 11-3-2 8-15 8-13 0-17-7Z"
+      stroke="#221f1a"
+      stroke-width="2.25"
+      fill="#c38459"></path>
+    <path d="M0 129q6 0 10 4 4-4 11-5-4 8-11 7-6 0-10-6Z" fill="#ffe4ab"></path>
+  </svg>
+  <button type="button" hidden aria-label="和青蛙帽打个招呼"></button>
+</div>
+
+<script>
+  const pond = document.querySelector<HTMLElement>('.pond')!;
+  const greet = pond.querySelector('button')!;
+  const board = pond.closest<HTMLElement>('.mosaic, .hello-strip')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const poses = ['smile', 'blow'];
+  // 触屏也能在池塘里看到三种阅读动作，不占用卡片的第一次点按。
+  if (pond.classList.contains('host')) poses.push('mail', 'read', 'inspect');
+  let next = 0;
+  greet.hidden = false;
+  greet.addEventListener('click', () => {
+    if (pond.dataset.pose) return;
+    const pose = poses[next];
+    next = (next + 1) % poses.length;
+    if (calm.matches) {
+      pond.dataset.pose = pose;
+    } else {
+      pond.dataset.pose = 'dive';
+      setTimeout(() => {
+        pond.dataset.pose = pose;
+      }, 450);
+    }
+    // 收起道具前先潜回去，整幅人物只在水面以下切换。
+    const end = calm.matches ? 1300 : pose === 'smile' ? 1760 : 2040;
+    if (!calm.matches) {
+      setTimeout(() => pond.setAttribute('data-sinking', ''), end - 285);
+    }
+    setTimeout(() => {
+      delete pond.dataset.pose;
+      pond.removeAttribute('data-sinking');
+    }, end);
+  });
+
+  // 鼠标扫过格子或跨过缝隙时，不让角色反复出水。
+  let pending = 0;
+  let current: HTMLElement | undefined;
+  function moveTo(tile?: HTMLElement) {
+    window.clearTimeout(pending);
+    current?.removeAttribute('data-attention');
+    tile?.setAttribute('data-attention', '');
+    current = tile;
+  }
+  board.querySelectorAll<HTMLElement>('.visits').forEach((tile) => {
+    tile.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'touch') return;
+      window.clearTimeout(pending);
+      pending = window.setTimeout(() => moveTo(tile), 75);
+    });
+    tile.addEventListener('pointerleave', () => {
+      window.clearTimeout(pending);
+      pending = window.setTimeout(() => moveTo(), 100);
+    });
+  });
+  board
+    .querySelector('.welcome')
+    ?.addEventListener('pointerenter', () => moveTo());
+  board.addEventListener('pointerleave', () => moveTo());
+  window.addEventListener('pagehide', () => moveTo());
+
+  let last: HTMLElement | null = null;
+  function resetLook() {
+    last?.style.removeProperty('--eye-x');
+    last?.style.removeProperty('--eye-y');
+    last = null;
+  }
+  function lookAt(target: Element, x: number, y: number) {
+    if (calm.matches) return;
+    const tile = target.closest('.tile, .hello-strip');
+    const actor = tile?.querySelector<HTMLElement>('.pond, .sleuth');
+    if (last !== actor) resetLook();
+    if (!actor || !tile) return;
+    if (actor.classList.contains('sleuth')) {
+      const box = tile.getBoundingClientRect();
+      actor.style.setProperty(
+        '--eye-x',
+        ((x - box.left) / box.width - 0.5) * 12 + 'px'
+      );
+    } else {
+      // 只移动原画的两只眼睛，帽檐和双手始终落在原位。
+      const box = actor.getBoundingClientRect();
+      const dx = x - (box.left + box.width * 0.55);
+      const dy = y - (box.top + box.height * 0.55);
+      const radius = Math.max(box.width * 0.36, Math.hypot(dx, dy));
+      actor.style.setProperty('--eye-x', (10 * dx) / radius + 'px');
+      actor.style.setProperty('--eye-y', (5 * dy) / radius + 'px');
+    }
+    last = actor;
+  }
+  board.addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.pointerType !== 'touch' && event.target instanceof Element) {
+        lookAt(event.target, event.clientX, event.clientY);
+      }
+    },
+    { passive: true }
+  );
+  board.addEventListener('focusin', (event) => {
+    if (
+      !(event.target instanceof Element) ||
+      !event.target.matches(':focus-visible')
+    )
+      return;
+    const box = event.target.getBoundingClientRect();
+    lookAt(event.target, box.x + box.width / 2, box.y + box.height / 2);
+  });
+  board.addEventListener('pointerleave', resetLook);
+  calm.addEventListener('change', resetLook);
+</script>
+
+<style>
+  @property --pond-depth {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+  .pond {
+    --pond-depth: calc(
+      128px * var(--dive, 0) + var(--lift, 0px) * (1 - var(--dive, 0))
+    );
+    position: absolute;
+    pointer-events: none;
+    bottom: 0;
+    aspect-ratio: 160 / 182;
+  }
+  .pond > svg {
+    width: 100%;
+    overflow: visible;
+  }
+  .pond button {
+    pointer-events: auto;
+    position: absolute;
+    inset: 6% 4% 16%;
+    border-radius: 42%;
+  }
+  .pond button:focus-visible {
+    outline: 2px dashed #fff1cb;
+    outline-offset: 0;
+  }
+  .swimmer {
+    transform: translateY(var(--pond-depth));
+  }
+  /* 船底靠在帽顶 y=18，潜水时最多落到水面 y=115。 */
+  .cap {
+    transform: translateY(min(99px, calc(var(--pond-depth) + 2px)));
+  }
+  .cap > g {
+    transform-origin: 80px 14px;
+    transform: translateX(1px) rotate(calc(-3deg + 4deg * var(--dive, 0)))
+      scale(0.69);
+  }
+  .pond:is([data-pose='smile'], [data-pose='inspect'], [data-pose='blow'])
+    .cap
+    > g {
+    transform: translate(-3px, -1px) rotate(-8deg) scale(0.69);
+  }
+  .reflection {
+    transform-origin: 80px 116px;
+    transform: scaleX(calc(1 - var(--dive, 0) * 0.5));
+  }
+  .ring,
+  .splash {
+    opacity: 0;
+    transform-origin: 80px 114px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pond[data-pose='dive'],
+    .pond[data-sinking] {
+      --dive: 1;
+    }
+    .pond {
+      transition: --pond-depth 0.4s cubic-bezier(0.3, 0.68, 0.36, 1.06);
+    }
+    .pond[data-sinking] {
+      transition-duration: 0.25s;
+    }
+    .cap > g,
+    .reflection {
+      transition: transform 0.4s cubic-bezier(0.3, 0.68, 0.36, 1.06);
+    }
+    .pond:has(:focus-visible) {
+      --lift: -4px;
+    }
+    @media (hover: hover) {
+      :global(.welcome:hover) .pond,
+      :global(.hello-strip:hover) .pond {
+        --lift: -4px;
+      }
+    }
+    .pond[data-pose] .ring {
+      animation: ripple 0.76s ease-out 2;
+    }
+    .pond[data-pose]:not([data-pose='dive']) .splash {
+      animation: splash 0.49s ease-out;
+    }
+    @keyframes ripple {
+      from {
+        opacity: 0.85;
+        transform: scale(0.65, 0.35);
+      }
+      to {
+        opacity: 0;
+        transform: scale(1.95, 2.1);
+      }
+    }
+    @keyframes splash {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.85);
+      }
+      42% {
+        opacity: 1;
+        transform: translateY(-9px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(6px) scale(1.12);
+      }
+    }
+  }
+</style>

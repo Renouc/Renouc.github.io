@@ -1,0 +1,17 @@
+---
+import Frog from './Frog.astro';
+---
+
+<span class="nap" aria-hidden="true">
+  <Frog scene="listen" />
+</span>
+
+<style>
+  .nap {
+    position: absolute;
+    bottom: calc(var(--inset) + 2.45rem);
+    left: 1%;
+    width: min(52%, 9rem);
+    pointer-events: none;
+  }
+</style>

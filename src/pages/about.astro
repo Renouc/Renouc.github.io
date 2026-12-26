@@ -1,0 +1,105 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Icon from '../components/Icon';
+import Pond from '../components/Pond.astro';
+import '../styles/reading.css';
+---
+
+<Shell title="关于我">
+  <article class="about wrap shelf">
+    <div class="page-heading list-header">
+      <h1>关于我</h1>
+      <a
+        class="profile-link"
+        href="https://github.com/Renouc"
+        target="_blank"
+        rel="noopener"
+      >
+        <Icon name="github" size={18} /> GitHub <Icon
+          name="external"
+          size={13}
+        />
+      </a>
+    </div>
+    <div class="hello-strip">
+      <Pond class="hello-frog" />
+      <p>
+        你好，我是 Renouc。<br />主要写前端，也折腾 Node.js、Python 和 AI 应用。
+      </p>
+    </div>
+    <div class="prose">
+      <p>这里的笔记，很多都从一句「怎么会这样」开始。</p>
+      <p>
+        比如，<a href="/frontend/react/useState/"
+          >连调三次 setCount，为什么只加了 1？</a
+        >还有，<a href="/frontend/practice/input-entry/"
+          >用拼音打字，按回车选个词，怎么就触发了搜索？</a
+        >
+      </p>
+      <p>
+        光说「状态更新会被批处理」，好像也没回答第一个问题。我把两种写法放在了文章开头。点一下，两边都调了三次，一边显示
+        1，另一边是 3。差别就在传给 <code>setCount</code> 的那个参数。
+      </p>
+      <h2>从哪里读起</h2>
+      <p>
+        从输入框里按下回车，到模型的回复一个字一个字出现在页面上，中间发生了什么？我把这几篇放在了<a
+          href="/topics/streaming/">一次流式对话</a
+        >里。
+      </p>
+      <p>
+        如果你也碰到过「明明写了类型，跑起来还是报错」的情况，可以看看这组 <a
+          href="/topics/types/">TypeScript 笔记</a
+        >。从一个对象开始，一点点往上加约束。
+      </p>
+      <h2>我做的东西</h2>
+    </div>
+    <ul class="projects">
+      <li>
+        <a
+          href="https://site-atlas.ohyoumi.com/"
+          target="_blank"
+          rel="noopener"
+        >
+          <strong>Site Atlas</strong><Icon name="external" size={16} />
+        </a>
+        <p>
+          那个画流程图的网站，叫什么来着？我把常用的文档、开发工具和设计素材放到了一起。记不起名字，搜「流程图」也能找到。
+        </p>
+        <a
+          class="source"
+          href="https://github.com/Renouc/site-atlas"
+          target="_blank"
+          rel="noopener">看源码 <Icon name="external" size={13} /></a
+        >
+      </li>
+      <li>
+        <a
+          href="https://github.com/Renouc/Renouc.github.io"
+          target="_blank"
+          rel="noopener"
+        >
+          <strong>Renouc.github.io</strong><Icon name="external" size={16} />
+        </a>
+        <p>
+          你现在看的这个网站。用 Astro 生成静态页面，用 React
+          做文章筛选、搜索和交互示例，笔记都放在 Markdown 文件里。
+        </p>
+        <p class="source">
+          首页雨声由 <a
+            href="https://freesound.org/people/alex36917/sounds/524605/"
+            target="_blank"
+            rel="noopener">alex36917</a
+          > 录制，Porrumentzio 为 <a
+            href="https://github.com/rafaelmardojai/blanket/blob/master/SOUNDS_LICENSING.md"
+            target="_blank"
+            rel="noopener">Blanket</a
+          > 剪辑。本站节选并调音。<a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener">CC BY 4.0</a
+          >
+        </p>
+      </li>
+    </ul>
+  </article>
+</Shell>

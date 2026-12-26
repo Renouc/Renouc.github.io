@@ -1,0 +1,30 @@
+---
+import Frog from './Frog.astro';
+---
+
+<span class="bookworm" aria-hidden="true">
+  <Frog scene="shelf" />
+</span>
+
+<style>
+  .bookworm {
+    position: absolute;
+    width: 38%;
+    max-width: 5.9rem;
+    bottom: calc(var(--shelf-height) + 1cqi);
+    left: 46%;
+    pointer-events: none;
+  }
+  @container (max-width: 12rem) {
+    .bookworm {
+      width: 33%;
+      left: 49%;
+    }
+  }
+  @container (max-width: 9rem) {
+    .bookworm {
+      width: 30%;
+      left: 52%;
+    }
+  }
+</style>

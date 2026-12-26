@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="none">
+  <defs>
+    <g id="print" fill="currentColor">
+      <path d="M-31-35h33c19 0 29 8 29 20 0 10-8 17-21 19C25 7 25 29 35 30l3 1v4H23C5 35 14 6-5 6h-6v21q0 4 10 4v4h-30v-4q8 0 8-5v-52q0-5-8-5ZM-11 1h9c14 0 19-5 19-16q0-15-18-15h-10Z" fill-rule="evenodd"/>
+      <circle cx="-3" cy="-14" r="3.5"/>
+      <circle cx="7" cy="-14" r="3.5"/>
+      <path d="M-2-8q4 3 8 0" fill="none" stroke="currentColor" stroke-width="2"/>
+    </g>
+    <g id="frog" fill="currentColor" stroke-linecap="round" transform="translate(-42 -33) scale(.525)">
+      <path fill-rule="evenodd" d="M14 48C2 17 32-9 58 11Q61 13 64 17Q79 14 96 17C118-12 160 12 146 48C169 86 144 121 82 121C20 123-9 89 14 48ZM22 79C22 52 47 40 80 40S138 52 138 79C138 100 114 109 80 109S22 100 22 79ZM29 28a10 10 0 1 0 20 0a10 10 0 1 0-20 0ZM111 28a10 10 0 1 0 20 0a10 10 0 1 0-20 0Z"/>
+      <path d="M36 25h.2M118 25h.2" stroke="currentColor" stroke-width="6"/>
+      <path d="M56 69v11m48-11v11" stroke="currentColor" stroke-width="11"/>
+      <path d="M73 89q7 7 14 0" fill="none" stroke="currentColor" stroke-width="4"/>
+    </g>
+  </defs>
+  <g color="#151411">
+    <circle cx="75" cy="75" r="66" fill="#e9dcc1"/>
+    <use href="#frog" transform="translate(75 75) rotate(-28) scale(1.11)"/>
+    <circle cx="225" cy="225" r="66" fill="#787165"/>
+    <use href="#print" transform="translate(225 225) rotate(16) scale(1.14)"/>
+  </g>
+  <g color="#d8cdb7">
+    <circle cx="225" cy="75" r="65" stroke="currentColor" stroke-width="1.4"/>
+    <use href="#print" transform="translate(225 75) rotate(15) scale(1.14)"/>
+    <circle cx="75" cy="225" r="65" stroke="#777164" stroke-width="1.6"/>
+    <use href="#frog" transform="translate(75 225) rotate(-28) scale(1.11)"/>
+  </g>
+</svg>

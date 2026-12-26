@@ -1,0 +1,17 @@
+---
+import Icon from './Icon';
+---
+
+<button type="button" class="random-note" disabled>
+  <span class="random-label"><Icon name="shuffle" size={17} /> 随机读一篇</span>
+</button>
+<script>
+  const random = document.querySelector<HTMLButtonElement>('.random-note')!;
+  random.disabled = false;
+  random.addEventListener('click', () => {
+    const links =
+      document.querySelectorAll<HTMLAnchorElement>('.rows > li > a');
+    if (!links.length) return;
+    location.assign(links[Math.floor(Math.random() * links.length)].href);
+  });
+</script>

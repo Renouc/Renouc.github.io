@@ -1,0 +1,78 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Shell from '../layouts/Shell.astro';
+import Article from '../components/Article.astro';
+import Archive from '../components/Archive';
+import { meta, volumes } from '../lib/library';
+import type { Note } from '../lib/catalog';
+import '../styles/reading.css';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('notes');
+  const notes = entries.map(meta);
+  const oldIndexes: Record<string, string> = {
+    frontend: '前端',
+    'frontend/engineering': '前端工程化',
+    'frontend/javascript': 'JavaScript',
+    'frontend/next': 'Next.js',
+    'frontend/practice': '前端实践',
+    'frontend/react': 'React',
+    'frontend/typescript': 'TypeScript',
+    backend: '后端',
+    'backend/node': 'Node.js',
+    ai: 'AI 应用',
+    engineering: '工程化',
+    principles: '设计原则',
+    python: 'Python',
+  };
+  return [
+    ...entries.map((entry) => ({
+      params: { path: entry.id },
+      props: { entry },
+    })),
+    ...Object.entries(oldIndexes).map(([path, name]) => ({
+      params: { path },
+      props: {
+        name,
+        notes: notes
+          .filter((n) => n.id.startsWith(path + '/'))
+          .sort((a, b) => a.id.localeCompare(b.id)),
+      },
+    })),
+    ...volumes(notes).map((s) => ({
+      params: { path: 'topics/' + s.slug },
+      props: { name: s.name, notes: s.entries, intro: s.intro, series: s.slug },
+    })),
+  ];
+}
+interface Props {
+  entry?: CollectionEntry<'notes'>;
+  name?: string;
+  notes?: Note[];
+  intro?: string;
+  series?: string;
+}
+const { entry, name, notes, intro, series } = Astro.props;
+---
+
+<Shell
+  title={entry?.data.title ?? name!}
+  description={entry?.data.summary ?? intro}
+>
+  {
+    entry ? (
+      <Article entry={entry} />
+    ) : (
+      <div class="wrap shelf">
+        <div class="page-heading">
+          <a class="kicker" href={intro ? '/topics/' : '/articles/'}>
+            ← {intro ? '所有专题' : '全部文章'}
+          </a>
+          <h1>{name}</h1>
+          {intro && <p class="muted">{intro}</p>}
+        </div>
+        <Archive notes={notes!} series={series} />
+      </div>
+    )
+  }
+</Shell>

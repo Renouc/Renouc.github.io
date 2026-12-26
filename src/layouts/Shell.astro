@@ -1,0 +1,135 @@
+---
+import '../styles/common.css';
+import Icon from '../components/Icon';
+import Search from '../components/Search';
+import { series } from '../lib/library';
+interface Props {
+  title: string;
+  description?: string;
+}
+const {
+  title,
+  description = 'Renouc 的个人网站。写前端，也折腾 AI 和各种小工具。这里收着 React、TypeScript、Node.js 和 AI 应用的开发笔记。',
+} = Astro.props;
+const topicIndex = series.map(({ slug, name, spine, intro, ids }) => ({
+  id: 'topics/' + slug,
+  title: name,
+  topic: spine,
+  category: '专题',
+  summary: intro,
+  count: ids.length,
+}));
+const path = Astro.url.pathname;
+const home = path === '/';
+const links = [
+  ['/articles/', '文章'],
+  ['/topics/', '专题'],
+  ['/about/', '关于'],
+];
+const current = home
+  ? '/'
+  : path.startsWith('/topics/')
+    ? '/topics/'
+    : path.startsWith('/about/')
+      ? '/about/'
+      : path.startsWith('/404')
+        ? ''
+        : '/articles/';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#12110f" />
+    <title>{home ? 'Renouc · ' + title : title + ' · Renouc'}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('reading-theme') === 'paper')
+          document.documentElement.classList.add('paper');
+      } catch {}
+    </script>
+    <link
+      rel="preload"
+      href="/fonts/newsreader.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <slot name="head" />
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">跳至正文</a>
+    <header class="topbar">
+      <div class="bar">
+        <a
+          class="brand"
+          href="/"
+          aria-label="Renouc 首页"
+          aria-current={home ? 'page' : undefined}
+        >
+          <img src="/mark.svg" alt="" width="26" height="24" />
+          Renouc
+        </a>
+        <nav aria-label="主导航">
+          {
+            links.map(([url, label]) => (
+              <a href={url} aria-current={current === url ? 'page' : undefined}>
+                {label}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="actions">
+          <Search client:load topics={topicIndex} />
+          <button
+            class="icon theme"
+            aria-label="切换阅读配色"
+            title="切换阅读配色"
+          >
+            <Icon name="sun" size={19} />
+            <Icon name="moon" size={19} />
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="footer">
+      <span>© {new Date().getFullYear()} Renouc</span>
+      <a href="https://github.com/Renouc" target="_blank" rel="noopener"
+        >GitHub <Icon name="external" size={13} /></a
+      >
+      <a href="https://site-atlas.ohyoumi.com/" target="_blank" rel="noopener"
+        >Site Atlas <Icon name="external" size={13} /></a
+      >
+      <a href="#top" class="return-top" aria-label="返回顶部" title="返回顶部"
+        ><Icon name="up" size={18} /></a
+      >
+    </footer>
+    <script>
+      const theme = document.querySelector<HTMLButtonElement>('.theme')!;
+      function syncTheme() {
+        const paper = document.documentElement.classList.contains('paper');
+        theme.setAttribute('aria-pressed', String(paper));
+        theme.title = paper ? '切换到夜间' : '切换到日间';
+        document
+          .querySelector('meta[name=theme-color]')
+          ?.setAttribute('content', paper ? '#f2ede1' : '#12110f');
+      }
+      syncTheme();
+      theme.addEventListener('click', () => {
+        const paper = document.documentElement.classList.toggle('paper');
+        syncTheme();
+        try {
+          localStorage.setItem('reading-theme', paper ? 'paper' : 'night');
+        } catch {}
+      });
+    </script>
+  </body>
+</html>

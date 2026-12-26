@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 250" preserveAspectRatio="none" fill="none">
+  <defs>
+    <path id="fir" d="m0-80 2 9 3 4-2 1 5 6-4-1 7 7-5-1 1 3-2-1 9 8-5-1 3 4-5-1 7 8-4-1 9 7-8-1 4 4-7-1 6 5-4-1 11 9-6-1 2 3-12-3 10 9-12-4L2 0h-4l-1-10-15 4 10-9-13 3 4-4-6 1 13-10-6 1 6-6-9 1 13-11-9 2 7-8-6 1 8-8-3 1 4-6-5 2 6-8-4 2 5-8Z"/>
+    <path id="leaf" d="M-50 0C-43-8-7-11 16-8L-3 0 30-6C70 2 40 9 4 9-22 9-56 7-50 0Z"/>
+    <g id="reed" stroke="currentColor" stroke-linecap="round">
+      <path d="M0 0q1-23-6-45M2-4q3-17 10-26M-3-3q-2-17-10-23M4 0Q9-22 19-25M-1-1Q-4-14 2-26" stroke-width="1.5"/>
+      <path d="m-8-55 3 13m19 3-3 10" stroke-width="4.5"/>
+    </g>
+  </defs>
+  <path fill="#151411" d="M0 0h750v250H0z"/>
+  <g fill="#292722">
+    <path d="M0 45q26-4 33 11 16-1 26 10 18-3 28 7l33 2H0m425-15q29-2 35-11 12-13 27-8 10-17 29-11 12-13 32-7 19 5 21 21 17-2 21 9l20 7Z"/>
+    <path d="M634 78q17 0 26-9 19-12 32-8 16-19 31-17 18-14 28-14v48z"/>
+  </g>
+  <path fill="#38352f" d="M0 74q43 13 58 9l48-14 37 17q31 14 58 13l70-34q17-8 52 4l91 38q19 9 71-9l60-24q13-6 23-1l39 17q27 14 38 10l50-14 55-20v120H0Z"/>
+  <path fill="#2b2924" d="m0 80 65 28q18 8 47 4l69-11q32-7 54 0l32 12q36 12 47 8l76-24 49-8q14 0 28 6l36 21q25 12 52 6l93-29q26-7 50-1l52 12v76H0Z"/>
+  <path fill="#211f1b" d="m0 84 49 8 36 16q51 15 82 15 38 2 70 10l46 6 82-21q24-5 42-3l126 20 49 1q24 0 48-5l47-19 46-14 27-12v94H0Z"/>
+  <path fill="#24231f" d="M0 137h750v113H0Z"/>
+  <g fill="#171613">
+    <path d="M0 90 25 101 49 120 99 131 128 133 168 143 113 147 76 149 43 153 0 155Z"/>
+    <use href="#fir" transform="translate(8 112) scale(1.35)"/>
+    <use href="#fir" transform="translate(34 116) scale(.84)"/>
+    <use href="#fir" transform="translate(56 128) scale(.53)"/>
+    <use href="#fir" transform="translate(71 130) scale(.28)"/>
+    <use href="#fir" transform="translate(81 132) scale(.37)"/>
+    <use href="#fir" transform="translate(95 135) scale(.25)"/>
+    <use href="#fir" transform="translate(107 136) scale(.21)"/>
+    <use href="#fir" transform="translate(115 139) scale(.22)"/>
+    <path d="m750 90-30 8-31 15-21 11-35 6-17 7-26 5 27 3 62-1 71 14Z"/>
+    <use href="#fir" transform="translate(750 110) scale(1.34)"/>
+    <use href="#fir" transform="translate(725 114) scale(.94)"/>
+    <use href="#fir" transform="translate(701 119) scale(.48)"/>
+    <use href="#fir" transform="translate(713 118) scale(.64)"/>
+    <use href="#fir" transform="translate(686 127) scale(.55)"/>
+    <use href="#fir" transform="translate(677 128) scale(.32)"/>
+    <use href="#fir" transform="translate(662 136) scale(.46)"/>
+    <use href="#fir" transform="translate(650 136) scale(.26)"/>
+    <use href="#fir" transform="translate(643 136) scale(.24)"/>
+    <use href="#fir" transform="translate(634 138) scale(.2)"/>
+    <use href="#fir" transform="translate(629 138) scale(.28)"/>
+    <use href="#fir" transform="translate(619 139) scale(.17)"/>
+    <path d="M160 151q27-4 52-13l48-12 43-25 94 21 15 7 81 15 15 5 29 4-76-1-49 3-59-2-75 4-29-4Z"/>
+    <use href="#fir" transform="translate(493 145) scale(.52)"/>
+    <use href="#fir" transform="translate(509 150) scale(.35)"/>
+    <use href="#fir" transform="translate(517 151) scale(.2)"/>
+    <use href="#fir" transform="translate(482 146) scale(.37)"/>
+    <use href="#fir" transform="translate(470 144) scale(.31)"/>
+  </g>
+  <path d="M14 157h39m19-4h52m28-7h31m-57 8h12m55 6h133m105 9h28m-22-9h88m23-9h30m-60 7h32m-16-18h42m6 7h23m48 3h60m-68 5h32m-84 6h66m-91 3h38m-9 4h63m-87 13h68m-70 5h38m14-6h61m-101 15h41m47 0h23m-46 8h64m-80 10h56m-42 8h24m-40-11h25m23 19h75m-71-5h48M26 174h112m-170 5h60m143 1h68m23 20h116m16-6h42m-291 30h50m-21 9h127m33-4h55m12-8h42m45-26h54m-35 6h-55m15-14h61m168-21h38" stroke="#3b3831" stroke-width="1.3" stroke-linecap="round"/>
+  <g fill="#141310">
+    <use href="#leaf" transform="translate(495 216) scale(.8 .71)"/>
+    <use href="#leaf" transform="translate(546 223) scale(.45)"/>
+    <use href="#leaf" transform="translate(707 181) scale(.45)"/>
+    <use href="#leaf" transform="translate(741 172) scale(.36)"/>
+    <use href="#leaf" transform="translate(678 174) scale(.23)"/>
+    <use href="#leaf" transform="translate(322 214) scale(.71)"/>
+    <use href="#leaf" transform="translate(264 220) scale(.42)"/>
+    <path d="M571 250q41-6 85-11 14-2 26-8 7-4 15-3 45-17 53-25v47ZM0 200q46-5 77 17 23 12 63 15 51-6 85 10l69 8H0Z"/>
+  </g>
+  <g color="#12110f">
+    <use href="#reed" transform="translate(14 222) scale(1.3)"/>
+    <use href="#reed" transform="translate(44 234) scale(.78)"/>
+    <use href="#reed" transform="translate(163 246) scale(-.65 .65)"/>
+    <use href="#reed" transform="translate(191 247) scale(.4)"/>
+    <use href="#reed" transform="translate(742 222) scale(-1.25 1.25)"/>
+    <use href="#reed" transform="translate(716 234) scale(.76)"/>
+    <use href="#reed" transform="translate(651 245) scale(.44)"/>
+  </g>
+  <g fill="#ebdfc3">
+    <circle cx="66" cy="50" r="1.35"/><circle cx="143" cy="26" r="1.55"/><circle cx="116" cy="51" r=".85"/><circle cx="35" cy="26" r=".9"/>
+    <circle cx="163" cy="96" r="1.7"/><circle cx="715" cy="37" r="1.4"/><circle cx="690" cy="52" r="1.1"/>
+    <circle cx="563" cy="116" r="1.35"/><circle cx="536" cy="103" r=".95"/><circle cx="580" cy="109" r="1.1"/>
+  </g>
+</svg>

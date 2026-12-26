@@ -1,4 +1,4 @@
 {
-  "outputDirectory": ".vitepress/dist",
+  "outputDirectory": "dist",
   "buildCommand": "npm run build"
 }

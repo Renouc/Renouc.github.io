@@ -1,0 +1,18 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Archive from '../components/Archive';
+import RandomNote from '../components/RandomNote.astro';
+import { library } from '../lib/library';
+import '../styles/reading.css';
+const notes = await library();
+---
+
+<Shell title="全部文章">
+  <div class="wrap shelf">
+    <div class="page-heading list-header">
+      <h1>全部文章</h1>
+      <RandomNote />
+    </div>
+    <Archive notes={notes} filter client:load />
+  </div>
+</Shell>

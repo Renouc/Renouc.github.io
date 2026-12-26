@@ -22,3 +22,5 @@ docs/daily-notes
 scripts/daily-notes.json
 
 example
+.astro
+output/playwright

@@ -1,0 +1,218 @@
+---
+import sheet from '../assets/mascot/pond.webp';
+import drawings from '../assets/mascot/pond.json';
+---
+
+<!-- 每格 456 × 336。相邻格是连续的完整人物原画，水线由外层池塘统一遮挡。 -->
+<svg
+  class="surface"
+  x="-6.64"
+  y="-3"
+  width="173.28"
+  height="127.68"
+  viewBox="0 0 456 336"
+  overflow="hidden"
+>
+  <defs>
+    <image
+      id="pond-sheet"
+      href={sheet.src}
+      width={sheet.width}
+      height={sheet.height}
+    />
+    {
+      Object.entries(drawings).map(([name, box]) => (
+        <symbol id={`pond-${name}`} viewBox={box.join(' ')} overflow="hidden">
+          <use href="#pond-sheet" />
+        </symbol>
+      ))
+    }
+  </defs>
+  <g class="idle">
+    <use href="#pond-idle" width="456" height="336"></use>
+    <use class="eyes" href="#pond-eyes" x="175" y="151" width="132" height="60"
+    ></use>
+    <use
+      class="blink"
+      href="#pond-blink"
+      x="158"
+      y="180"
+      width="161"
+      height="30"></use>
+  </g>
+  <use class="pose music" href="#pond-music" width="456" height="336"></use>
+  <g class="pose smile">
+    <use class="wave" href="#pond-wave" width={12 * 456} height="336"></use>
+    <use class="flash" href="#pond-flash" x="377" y="50" width="51" height="72"
+    ></use>
+  </g>
+  <g class="pose blow">
+    <use href="#pond-blow" width="456" height="336"></use>
+    <g transform="translate(402 186)">
+      <g class="bubble"
+        ><use href="#pond-bubble" x="-36" y="-36" width="72" height="72"
+        ></use></g
+      >
+    </g>
+    <g transform="translate(382 212)">
+      <g class="bubble small"
+        ><use href="#pond-bubble" x="-14" y="-14" width="28" height="28"
+        ></use></g
+      >
+    </g>
+  </g>
+  <use class="pose mail" href="#pond-letter" width={6 * 456} height="336"></use>
+  <use class="pose read" href="#pond-pages" width={6 * 456} height="336"></use>
+  <use class="pose inspect" href="#pond-lens" width={6 * 456} height="336"
+  ></use>
+</svg>
+
+<style>
+  .pose,
+  :global(.pond[data-pose]:not([data-pose='dive'])) .idle,
+  :global(
+      .mosaic:has(.rain-button[aria-pressed='true'])
+        .host:is(:not([data-pose]), [data-pose='dive'])
+    )
+    .idle {
+    display: none;
+  }
+  :global(
+      .mosaic:has(.rain-button[aria-pressed='true'])
+        .host:is(:not([data-pose]), [data-pose='dive'])
+    )
+    .music,
+  :global(.pond[data-pose='smile']) .smile,
+  :global(.pond[data-pose='blow']) .blow,
+  :global(.pond[data-pose='mail']) .mail,
+  :global(.pond[data-pose='read']) .read,
+  :global(.pond[data-pose='inspect']) .inspect {
+    display: inline;
+  }
+
+  .eyes {
+    transform: translate(var(--eye-x, 0px), var(--eye-y, 0px));
+  }
+  .blink {
+    opacity: 0;
+  }
+  .wave {
+    transform: translateX(calc(-456px * 8));
+  }
+  .mail,
+  .read,
+  .inspect {
+    transform: translateX(calc(-456px * 5));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.pond:not([data-pose])) .eyes {
+      transition: transform 0.14s ease-out;
+      animation: eyes 5.8s steps(1, end) infinite;
+    }
+    :global(.pond:not([data-pose])) .blink {
+      animation: blink 5.8s steps(1, end) infinite;
+    }
+    @keyframes eyes {
+      0%,
+      96% {
+        opacity: 1;
+      }
+      94% {
+        opacity: 0;
+      }
+    }
+    @keyframes blink {
+      0%,
+      96% {
+        opacity: 0;
+      }
+      94% {
+        opacity: 1;
+      }
+    }
+
+    /* 水面上挥两次手。第二次的幅度比第一次小，停在笑脸。 */
+    :global(.pond[data-pose='smile']) .wave {
+      animation: wave 0.94s 0.14s both;
+    }
+    @keyframes wave {
+      0% {
+        transform: translateX(0);
+        animation-timing-function: steps(11, end);
+      }
+      45% {
+        transform: translateX(calc(-456px * 11));
+        animation-timing-function: steps(8, end);
+      }
+      72% {
+        transform: translateX(calc(-456px * 3));
+        animation-timing-function: steps(6, end);
+      }
+      100% {
+        transform: translateX(calc(-456px * 9));
+      }
+    }
+    :global(.pond[data-pose='smile']) .flash {
+      transform-origin: 377px 122px;
+      animation: flash 0.44s 0.32s both;
+    }
+    @keyframes flash {
+      0% {
+        opacity: 0;
+        transform: scale(0.1);
+      }
+      55% {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    :global(.pond[data-pose='mail']) .mail,
+    :global(.pond[data-pose='read']) .read,
+    :global(.pond[data-pose='inspect']) .inspect {
+      animation: show 0.27s 0.37s steps(5, end) both;
+    }
+    :global(.pond[data-pose='read']) .read {
+      animation-delay: 0.54s;
+    }
+    :global(.pond[data-pose='inspect']) .inspect {
+      animation-delay: 0.41s;
+    }
+    @keyframes show {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(calc(-456px * 5));
+      }
+    }
+    :global(.pond[data-pose='blow']) .bubble {
+      transform-origin: 0 0;
+      animation: float 1.06s 0.26s both;
+    }
+    :global(.pond[data-pose='blow']) .small {
+      animation-delay: 0.49s;
+    }
+    @keyframes float {
+      0% {
+        transform: translate(-92px, 30px) scale(0.12);
+        opacity: 0;
+      }
+      46% {
+        transform: translate(-12px, 2px) scale(0.8);
+        opacity: 1;
+      }
+      76% {
+        transform: translate(6px, -43px) scale(0.96);
+        opacity: 0.96;
+      }
+      100% {
+        transform: translate(15px, -85px) scale(1);
+        opacity: 0;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+import Frog from './Frog.astro';
+---
+
+<span class="visitor" aria-hidden="true">
+  <Frog scene="github" />
+  <span class="aside"><span>我这</span>能跑啊。</span>
+</span>
+
+<style>
+  /* 指根贴合第 216 行，余下 40 行留在卡片外面。 */
+  .visitor {
+    position: absolute;
+    bottom: 0;
+    right: 2%;
+    width: min(42%, 6.45 * var(--gap), 100% - 6.35rem);
+    transform: translateY(15.625%);
+    pointer-events: none;
+  }
+  .aside {
+    right: 8%;
+    bottom: 103%;
+    transition-delay: calc(1.02s * var(--visit));
+  }
+  @container (max-width: 10.4rem) {
+    .aside {
+      padding-inline: 0.43em;
+      font-size: 0.75rem;
+    }
+    .aside span {
+      display: none;
+    }
+  }
+  @container (max-width: 11rem) {
+    .visitor {
+      width: min(40%, 6.15 * var(--gap), 100% - 5.1rem);
+    }
+  }
+  @container (max-width: 8rem) {
+    .aside {
+      display: none;
+    }
+  }
+</style>

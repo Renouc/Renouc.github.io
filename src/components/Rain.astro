@@ -1,0 +1,349 @@
+---
+import Nap from './Nap.astro';
+
+const music = { title: '纸船夜航', src: '/paper-boat.mp3' };
+const rain = { title: '窗边雨声', src: '/rain.mp3' };
+---
+
+<div class="tile rain visits">
+  {
+    [music, rain].map(({ title, src }) => (
+      <audio data-title={title} preload="none" src={src} loop />
+    ))
+  }
+  <button
+    type="button"
+    class="rain-button js-only"
+    aria-label={'播放' + music.title}
+    aria-pressed="false"
+    disabled
+  >
+    <span class="record" aria-hidden="true">
+      <span class="record-label">
+        <svg viewBox="0 0 40 40" width="40" height="40" fill="currentColor">
+          <path
+            d="M16 3a7 7 0 1 0 8 9 7 7 0 0 1-8-9ZM30 5q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4Z"
+          ></path>
+          <path d="m2 20 17 6 13 3H10Zm9 1 7-7 8 7-7 2.8ZM22 25l16-5-6 8Z"
+          ></path>
+          <path
+            d="M4 32h15m5 0h10m-22 3h13"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"></path>
+        </svg>
+        <svg
+          viewBox="0 0 40 40"
+          width="40"
+          height="40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+        >
+          <path
+            d="M4 20a16 16 0 0 1 32 0q-4-4-8 0-4-4-8 0-4-4-8 0-4-4-8 0ZM20 3V1m0 19v10q0 7-6 4"
+          ></path>
+          <path d="M11 16Q12 7 20 4q7 3 9 12"></path>
+        </svg>
+      </span>
+    </span>
+    <span class="tonearm" aria-hidden="true"></span>
+    <Nap />
+    <span class="rain-info">
+      <span>{music.title}</span>
+      <span class="transport">
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="currentColor"
+        >
+          <path d="M4 2.5 13 8l-9 5.5Z"></path>
+          <path d="M3.5 3H7v10H3.5ZM9 3h3.5v10H9Z"></path>
+        </svg>
+      </span>
+    </span>
+  </button>
+  <button
+    type="button"
+    class="flip js-only"
+    aria-label={'切换到' + rain.title}
+    title={'切换到' + rain.title}
+    disabled
+  >
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 20 20"
+      fill="currentColor"
+    >
+      <path d="M3.5 3.6 13 10l-9.5 6.4ZM14.5 4h2v12h-2Z"></path>
+    </svg>
+  </button>
+  <noscript>
+    <a href={music.src}>播放{music.title} →</a>
+    <a href={rain.src}>播放{rain.title} →</a>
+  </noscript>
+  <span class="rain-status sr" role="status"></span>
+</div>
+
+<script>
+  import { createRainLoop } from '../lib/rain';
+
+  const [music, rain] =
+    document.querySelectorAll<HTMLAudioElement>('.rain audio');
+  const toggle = document.querySelector<HTMLButtonElement>('.rain-button')!;
+  const flip = document.querySelector<HTMLButtonElement>('.rain .flip')!;
+  const notice = document.querySelector<HTMLElement>('.rain-status')!;
+  const label = toggle.querySelector<HTMLElement>('.rain-info span')!;
+  const loop = createRainLoop(rain, (buffering) => {
+    label.textContent = buffering ? '缓冲雨声…' : rain.dataset.title!;
+    toggle.setAttribute('aria-busy', String(buffering));
+    sync();
+  });
+  let sound = music;
+  const player = () => (sound === rain ? loop : music);
+
+  function sync() {
+    const playing = !player().paused && !sound.error;
+    toggle.setAttribute('aria-pressed', String(playing));
+    toggle.setAttribute(
+      'aria-label',
+      (playing ? '暂停' : '播放') + sound.dataset.title
+    );
+  }
+  function failed() {
+    player().pause();
+    sync();
+    label.textContent = '点击重试';
+    notice.textContent = sound.dataset.title + '加载失败，请重试。';
+  }
+  async function play() {
+    const track = sound;
+    notice.textContent = '';
+    label.textContent = track.dataset.title!;
+    try {
+      if (track.error) track.load();
+      await player().play();
+    } catch (error) {
+      if (
+        track !== sound ||
+        (error instanceof DOMException && error.name === 'AbortError')
+      )
+        return;
+      failed();
+    }
+  }
+
+  for (const track of [music, rain]) {
+    track.volume = 0.56;
+    track.addEventListener('play', sync);
+    track.addEventListener('pause', sync);
+    track.addEventListener('error', () => {
+      if (track === sound) failed();
+    });
+  }
+  toggle.addEventListener('click', () => {
+    if (player().paused) void play();
+    else player().pause();
+  });
+  // 换面时先停掉上一面，保留各自的进度。暂停时换面也不会突然出声。
+  flip.addEventListener('click', () => {
+    const previous = sound;
+    const resume = !player().paused;
+    player().pause();
+    sound = previous === music ? rain : music;
+    toggle.toggleAttribute('data-rain', sound === rain);
+    flip.title = '切换到' + previous.dataset.title;
+    flip.setAttribute('aria-label', flip.title);
+    label.textContent = sound.dataset.title!;
+    notice.textContent = '';
+    sync();
+    if (resume) void play();
+  });
+  window.addEventListener('pagehide', () => player().pause());
+  toggle.disabled = flip.disabled = false;
+</script>
+
+<style>
+  .rain {
+    background: var(--panel);
+    isolation: isolate;
+    --disc-button: 32px;
+  }
+  .rain-button {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: flex-end;
+    position: relative;
+    color: var(--ink);
+    text-align: left;
+    padding: var(--inset);
+  }
+  .rain-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
+    padding-right: var(--disc-button);
+    line-height: 1.25;
+    font-size: clamp(0.91rem, 7.5cqi, 1.15rem);
+    font-weight: 600;
+  }
+  .rain-info > span:first-child {
+    white-space: nowrap;
+  }
+  .flip {
+    position: absolute;
+    bottom: calc(var(--inset) - 4px);
+    right: calc(var(--inset) - 7px);
+    width: var(--disc-button);
+    height: calc(var(--disc-button) + 8px);
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+  }
+  .flip:is(:hover, :focus-visible) {
+    color: var(--ink);
+  }
+  .flip:focus-visible {
+    outline-offset: -2px;
+  }
+  .transport {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--quiet);
+    width: var(--disc-button);
+    flex-shrink: 0;
+    aspect-ratio: 1;
+  }
+  @container (max-width: 10rem) {
+    .rain-button,
+    .flip {
+      --disc-button: 28px;
+      --inset: 7cqi;
+    }
+    .rain-info {
+      font-size: clamp(0.8rem, 9.6cqi, 0.92rem);
+    }
+  }
+  .rain-button:not([data-rain]) .record-label svg:last-child,
+  .rain-button[data-rain] .record-label svg:first-child,
+  .transport svg path:last-child,
+  [aria-pressed='true'] .transport svg path:first-child {
+    display: none;
+  }
+  [aria-pressed='true'] .transport svg path:last-child {
+    display: block;
+  }
+  .record {
+    position: absolute;
+    top: 6%;
+    left: 17%;
+    width: 64%;
+    translate: calc(13.28125% * var(--visit)) calc(-9% * var(--visit));
+    scale: calc(1 - 0.109375 * var(--visit));
+    transition:
+      translate 0.33s var(--ease),
+      scale 0.33s var(--ease);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid #4b473e;
+    background:
+      conic-gradient(
+        from 30deg,
+        transparent 0 12%,
+        #ffffff15 19%,
+        transparent 26% 63%,
+        #ffffff1a 70%,
+        transparent 78% 100%
+      ),
+      repeating-radial-gradient(
+        closest-side,
+        #1c1a17 0 3%,
+        #302d26 3.8%,
+        #1c1a17 5.3%
+      );
+    box-shadow: inset 0 0 0 3px #121210;
+    display: grid;
+    place-items: center;
+  }
+  .record-label {
+    display: grid;
+    place-items: center;
+    width: 42%;
+    aspect-ratio: 1;
+    background: #dccbad;
+    color: #231f17;
+    border-radius: 50%;
+    outline: 1px solid currentColor;
+    outline-offset: -5px;
+  }
+  .record-label svg {
+    width: 63%;
+    height: auto;
+  }
+  .tonearm {
+    position: absolute;
+    right: 12%;
+    top: 13%;
+    height: 36%;
+    width: 4%;
+    border-left: 3px solid var(--muted);
+    border-radius: 0 0 0 3px;
+    transform-origin: 0 0;
+    transform: rotate(-10deg);
+    transition: transform 0.4s ease-in-out;
+  }
+  .tonearm:before,
+  .tonearm:after {
+    content: '';
+    position: absolute;
+    background: var(--muted);
+  }
+  .tonearm:before {
+    inset: -3px auto auto -9px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    outline: 2px solid var(--panel);
+    outline-offset: -5px;
+  }
+  .tonearm:after {
+    inset: auto auto -10px -9px;
+    width: 8px;
+    height: 18px;
+    transform: rotate(22deg);
+    border-radius: 1px;
+  }
+  [aria-pressed='true'] .tonearm {
+    transform: rotate(26deg);
+  }
+  .rain-button:is(:hover, :focus-visible) .transport,
+  [aria-pressed='true'] .transport {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .rain-button:focus-visible {
+    outline-offset: -4px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .record {
+      animation: turn 6s linear infinite paused;
+    }
+    [aria-pressed='true'] .record {
+      animation-play-state: running;
+    }
+    @keyframes turn {
+      to {
+        transform: rotate(1turn);
+      }
+    }
+  }
+</style>

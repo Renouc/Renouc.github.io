@@ -1,0 +1,36 @@
+---
+import boat from '../assets/mascot/boat.webp';
+import Frog from './Frog.astro';
+---
+
+<span class="boat" aria-hidden="true">
+  <img src={boat.src} width={boat.width} height={boat.height} alt="" />
+  <Frog scene="sail" />
+</span>
+
+<style>
+  .boat {
+    position: absolute;
+    width: min(75%, 12.4rem);
+    aspect-ratio: 10 / 7;
+    bottom: 4.5%;
+    left: 4%;
+    pointer-events: none;
+  }
+  @container (max-width: 10rem) {
+    .boat {
+      width: 71%;
+      left: 3.5%;
+      bottom: 3%;
+    }
+  }
+  .boat img {
+    position: absolute;
+    width: 79.167%;
+    height: auto;
+    left: 3.125%;
+    bottom: 3.96%;
+    opacity: calc(1 - var(--visit));
+    transition: opacity 0.15s ease calc(0.12s * var(--visit));
+  }
+</style>
