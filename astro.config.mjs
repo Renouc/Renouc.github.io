@@ -3,6 +3,7 @@ import react from '@astrojs/react';
 
 export default defineConfig({
   integrations: [react()],
+  build: { inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
   markdown: {
     shikiConfig: {

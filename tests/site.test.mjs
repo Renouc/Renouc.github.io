@@ -235,8 +235,14 @@ test('同一篇 TypeScript 笔记中的代码可以一起通过严格检查', ()
   assert.equal(errors.length, 0, ts.formatDiagnostics(errors, host));
 });
 
-test('首页索引覆盖所有文章，随机阅读只保留在纯文字文章列表', () => {
+test('首页首屏样式和湖景随 HTML 一起返回', () => {
   const home = readFileSync('dist/index.html', 'utf8');
+  assert.doesNotMatch(home, /<link\b[^>]*\brel="stylesheet"/);
+  assert.match(home, /\.landscape\s*\{[^}]*url\(["']?data:image\/svg\+xml/);
+});
+
+test('首页索引覆盖所有文章，随机阅读只保留在纯文字文章列表', () => {
+  const home = readFileSync('dist/index.html', 'utf8').split('</head>')[1];
   const archive = readFileSync('dist/articles/index.html', 'utf8');
   const docs = JSON.parse(readFileSync('dist/search.json', 'utf8'));
   assert.doesNotMatch(home, /random-note|随机读一篇|data-notes=|欸，立住了/);

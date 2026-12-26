@@ -105,7 +105,7 @@
 }
 .landscape {
   background-color: #161411;
-  background-image: url('/pond.svg');
+  background-image: url('../../public/pond.svg?inline');
   background-repeat: no-repeat;
   color: var(--cream);
 }
